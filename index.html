@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>رحلتك في عالم الكيمياء</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;min-height:100vh;font-family:Cairo,sans-serif;
+
+ color:#fff;background:radial-gradient(circle at top,#38236c,#100d29 70%);
+
+}
+
+.app{width:min(720px,94%);margin:auto;padding:22px 0 40px}
+
+.panel{
+
+ background:#241b49;border:1px solid #7962a855;border-radius:23px;
+
+ padding:24px;text-align:center;margin-bottom:18px;
+
+ box-shadow:0 12px 35px #08051c88;
+
+}
+
+.hero{background:linear-gradient(145deg,#422779,#171438);overflow:hidden}
+
+h1{font-size:clamp(27px,6vw,42px);line-height:1.5;margin:8px 0}
+
+h2{font-size:23px}
+
+p{line-height:1.9}
+
+.eyebrow{color:#d9bdff;font-weight:bold}
+
+.train{font-size:75px;animation:move 2s infinite alternate}
+
+@keyframes move{from{transform:translateX(-35px)}to{transform:translateX(35px)}}
+
+.rail{height:5px;background:repeating-linear-gradient(90deg,#d8baff 0 25px,transparent 25px 35px);margin:12px 0}
+
+button,input{font:inherit}
+
+button{
+
+ border:0;border-radius:13px;padding:13px 20px;
+
+ cursor:pointer;font-weight:800;
+
+}
+
+.main-btn{background:linear-gradient(110deg,#a66bff,#6d78ff);color:white;margin-top:15px}
+
+input{
+
+ width:100%;max-width:400px;padding:14px;margin:15px auto;
+
+ display:block;border-radius:12px;border:1px solid #b79be5;
+
+ background:#171331;color:white;text-align:right;
+
+}
+
+input::placeholder{color:#b9a9d4}
+
+.hidden{display:none!important}
+
+.error{color:#ff9caa}
+
+.scorebar{
+
+ display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+
+ background:#302454;border-radius:13px;padding:13px;margin-bottom:15px
+
+}
+
+.journey{background:#211a49;border-radius:17px;padding:15px;margin-bottom:17px}
+
+.journey-train{font-size:34px;transition:transform .6s}
+
+.track{height:5px;background:repeating-linear-gradient(90deg,#d8baff 0 25px,transparent 25px 35px)}
+
+.stations{display:flex;justify-content:space-around;font-size:24px;margin-top:12px}
+
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.meta span{background:#49346d;border-radius:20px;padding:6px 12px;font-size:13px}
+
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:20px}
+
+.answer{background:#382b5b;border:1px solid #8066ae;color:white}
+
+.answer:disabled{opacity:.95}
+
+.correct{background:#17664e!important;border-color:#52d9a6!important}
+
+.wrong{background:#783b58!important;border-color:#ff9cb9!important}
+
+.explanation{
+
+ margin-top:17px;padding:14px;background:#193446;
+
+ border-right:4px solid #7de0bc;border-radius:10px;text-align:right
+
+}
+
+.result-number{font-size:55px;font-weight:900;color:#e6c4ff}
+
+table{width:100%;border-collapse:collapse;margin-top:12px}
+
+td,th{padding:10px 4px;border-bottom:1px solid #ffffff22}
+
+footer{text-align:center;color:#aa9acb;font-size:12px;margin-top:25px}
+
+@media(max-width:500px){.answers{grid-template-columns:1fr}.panel{padding:18px}}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<section class="panel hero" id="home">
+
+ <div>✦　✧　✦　✧　✦</div>
+
+ <div class="train">🚂</div>
+
+ <div class="rail"></div>
+
+ <p class="eyebrow">مغامرة علمية تفاعلية</p>
+
+ <h1>رحلتك في عالم الكيمياء</h1>
+
+ <p>انطلق معنا في رحلة ممتعة لاكتشاف أسرار العناصر والذرات والمركبات والتفاعلات الكيميائية!</p>
+
+ <button class="main-btn" onclick="openName()">ابدأ اللعبة ←</button>
+
+</section>
+
+<section class="panel hidden" id="nameScreen">
+
+ <div style="font-size:55px">🚂</div>
+
+ <h2>استعد للانطلاق!</h2>
+
+ <input id="playerName" placeholder="أدخل الاسم" maxlength="30">
+
+ <p class="error" id="error"></p>
+
+ <button class="main-btn" onclick="startGame()">انطلق بالقطار</button>
+
+</section>
+
+<section class="hidden" id="game">
+
+ <div class="scorebar">
+
+  <span id="welcome"></span>
+
+  <span>⭐ النقاط: <b id="score">0</b></span>
+
+ </div>
+
+ <div class="journey">
+
+  <div class="journey-train" id="train">🚂</div>
+
+  <div class="track"></div>
+
+  <div class="stations"><span>⚛️</span><span>🔬</span><span>🧪</span><span>⚗️</span></div>
+
+ </div>
+
+ <div class="panel" style="text-align:right">
+
+  <div class="meta">
+
+   <span id="station"></span>
+
+   <span id="level"></span>
+
+  </div>
+
+  <p id="progress"></p>
+
+  <h2 id="question"></h2>
+
+  <div class="answers" id="answers"></div>
+
+  <div class="explanation hidden" id="explanation"></div>
+
+  <button class="main-btn hidden" id="next" onclick="nextQuestion()">السؤال التالي ←</button>
+
+ </div>
+
+</section>
+
+<section class="panel hidden" id="result">
+
+ <div style="font-size:55px">🏆</div>
+
+ <p class="eyebrow">وصلت إلى نهاية الرحلة</p>
+
+ <h2>أحسنت يا <span id="finalName"></span>!</h2>
+
+ <div class="result-number" id="finalScore">0</div>
+
+ <p>مجموع النقاط</p>
+
+ <p id="correctCount"></p>
+
+ <p>تهانينا! لقد أكملت رحلتك في عالم الكيمياء.</p>
+
+ <button class="main-btn" onclick="replay()">العب من جديد</button>
+
+</section>
+
+<section class="panel">
+
+ <h2>🏅 لوحة المتصدرين</h2>
+
+ <p>النتائج المحفوظة على هذا المتصفح</p>
+
+ <div id="leaderboard"></div>
+
+</section>
+
+<footer>رحلتك في عالم الكيمياء · تعلّم، اكتشف، وانطلق</footer>
+
+</div>
+
+<script>
+
+const questions=[
+
+["محطة العناصر","السهل",10,"ما الرمز الكيميائي لعنصر الأكسجين؟",["O","Au","Ag","Fe"],0,"يرمز للأكسجين بالحرف O، وهو عنصر مهم في عملية التنفس."],
+
+["محطة العناصر","المتوسط",20,"أي العناصر التالية رمزه الكيميائي Na؟",["النيتروجين","الصوديوم","النيون","النيكل"],1,"الرمز Na يعود إلى عنصر الصوديوم."],
+
+["محطة العناصر","الصعب",30,"أي العناصر التالية من الغازات النبيلة؟",["الكلور","الهيدروجين","الأرجون","الكربون"],2,"الأرجون من الغازات النبيلة ويتميز باستقراره الكيميائي."],
+
+["محطة الذرات","السهل",10,"ما الجسيم الذي يحمل شحنة سالبة؟",["البروتون","النيوترون","الإلكترون","النواة"],2,"الإلكترون جسيم يحمل شحنة كهربائية سالبة."],
+
+["محطة الذرات","المتوسط",20,"أين توجد البروتونات والنيوترونات؟",["في النواة","حول النواة","في مستويات الطاقة فقط","خارج الذرة"],0,"توجد البروتونات والنيوترونات داخل نواة الذرة."],
+
+["محطة الذرات","الصعب",30,"ما العدد الذري للعنصر؟",["عدد النيوترونات","عدد البروتونات","مجموع البروتونات والنيوترونات","عدد مستويات الطاقة"],1,"العدد الذري يساوي عدد البروتونات في نواة الذرة."],
+
+["محطة المركبات","السهل",10,"ما الصيغة الكيميائية للماء؟",["CO₂","O₂","H₂O","NaCl"],2,"يتكون جزيء الماء من ذرتي هيدروجين وذرة أكسجين."],
+
+["محطة المركبات","المتوسط",20,"ما المركب المعروف باسم ملح الطعام؟",["NaCl","H₂O","CO₂","NH₃"],0,"كلوريد الصوديوم NaCl هو ملح الطعام."],
+
+["محطة المركبات","الصعب",30,"كم ذرة هيدروجين في جزيء الأمونيا NH₃؟",["واحدة","اثنتان","ثلاث","أربع"],2,"الرقم 3 بعد H يدل على وجود ثلاث ذرات هيدروجين."],
+
+["محطة التفاعلات الكيميائية","السهل",10,"ماذا يحدث في التفاعل الكيميائي؟",["تتكون مواد جديدة","تختفي المادة دائماً","تتحول المادة إلى فراغ","لا يحدث تغيير"],0,"في التفاعل الكيميائي تتحول المواد المتفاعلة إلى مواد جديدة."],
+
+["محطة التفاعلات الكيميائية","المتوسط",20,"ماذا يسمى التفاعل الذي تتحد فيه مادتان لتكوين مادة واحدة؟",["التحلل","الاتحاد","الإحلال","التبخر"],1,"في تفاعل الاتحاد تتحد مادتان أو أكثر لتكوين مادة جديدة."],
+
+["محطة التفاعلات الكيميائية","الصعب",30,"ما مجموع معاملات المعادلة 2H₂ + O₂ → 2H₂O؟",["3","4","5","6"],2,"مجموع المعاملات هو 2 + 1 + 2 = 5."]
+
+];
+
+let player="",score=0,correct=0,index=0,answered=false;
+
+const el=id=>document.getElementById(id);
+
+function show(id){el(id).classList.remove("hidden")}
+
+function hide(id){el(id).classList.add("hidden")}
+
+function openName(){
+
+ hide("home");show("nameScreen");
+
+}
+
+function startGame(){
+
+ const name=el("playerName").value.trim();
+
+ if(!name){el("error").textContent="يرجى إدخال الاسم للمتابعة.";return}
+
+ player=name;score=0;correct=0;index=0;
+
+ el("welcome").textContent="مرحباً "+player;
+
+ el("score").textContent=0;
+
+ hide("nameScreen");show("game");render();
+
+}
+
+function render(){
+
+ answered=false;
+
+ const q=questions[index];
+
+ el("station").textContent=q[0];
+
+ el("level").textContent="المستوى "+q[1];
+
+ el("progress").textContent="السؤال "+(index+1)+" من 12";
+
+ el("question").textContent=q[3];
+
+ el("answers").innerHTML="";
+
+ hide("explanation");hide("next");
+
+ el("train").style.transform="translateX(-"+(Math.floor(index/3)*25)+"%)";
+
+ q[4].forEach((answer,i)=>{
+
+  const b=document.createElement("button");
+
+  b.className="answer";b.textContent=answer;
+
+  b.onclick=()=>choose(i);
+
+  el("answers").appendChild(b);
+
+ });
+
+}
+
+function choose(i){
+
+ if(answered)return;
+
+ answered=true;
+
+ const q=questions[index];
+
+ const buttons=el("answers").querySelectorAll("button");
+
+ buttons.forEach((b,n)=>{
+
+  b.disabled=true;
+
+  if(n===q[5])b.classList.add("correct");
+
+  else if(n===i)b.classList.add("wrong");
+
+ });
+
+ if(i===q[5]){
+
+  score+=q[2];correct++;
+
+  el("explanation").textContent="إجابة صحيحة! ⭐ +"+q[2]+" نقطة. "+q[6];
+
+ }else{
+
+  el("explanation").textContent="الإجابة الصحيحة هي: "+q[4][q[5]]+". "+q[6];
+
+ }
+
+ el("score").textContent=score;
+
+ show("explanation");show("next");
+
+ el("next").textContent=index===11?"عرض النتيجة 🏆":"السؤال التالي ←";
+
+}
+
+function nextQuestion(){
+
+ index++;
+
+ if(index<questions.length)render();
+
+ else finish();
+
+}
+
+function finish(){
+
+ hide("game");show("result");
+
+ el("finalName").textContent=player;
+
+ el("finalScore").textContent=score;
+
+ el("correctCount").textContent="عدد الإجابات الصحيحة: "+correct+" من 12";
+
+ let records=JSON.parse(localStorage.getItem("chemistryResults")||"[]");
+
+ records.push({name:player,score});
+
+ localStorage.setItem("chemistryResults",JSON.stringify(records));
+
+ renderBoard();
+
+}
+
+function renderBoard(){
+
+ let records=JSON.parse(localStorage.getItem("chemistryResults")||"[]");
+
+ records.sort((a,b)=>b.score-a.score);
+
+ if(!records.length){el("leaderboard").textContent="لا توجد نتائج حتى الآن.";return}
+
+ el("leaderboard").innerHTML="<table><tr><th>الترتيب</th><th>الاسم</th><th>النقاط</th></tr>"+
+
+ records.slice(0,10).map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+safe(r.name)+"</td><td>"+r.score+"</td></tr>").join("")+"</table>";
+
+}
+
+function safe(s){
+
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+}
+
+function replay(){
+
+ hide("result");show("nameScreen");
+
+ el("playerName").value="";el("error").textContent="";
+
+}
+
+renderBoard();
+
+</script>
+
+</body>
+
+</html>
